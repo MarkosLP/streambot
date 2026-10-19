@@ -7,13 +7,12 @@ Claude no ha tocado `mmo.html` porque Codex lo estaba cambiando (la ráfaga por 
 ## Lo que ya está preparado
 
 - **Fondos nuevos**, mismos nombres que los actuales, en `biblioteca/imagenes/mmo/luminoso/`: `refugio.png`, `bosque.png`, `cantera.png`, `marisma.png` (1920 × 1088). El cambio es copiarlos encima de los de `biblioteca/imagenes/mmo/` (los oscuros quedan en el historial de git).
-- **Personajes nuevos** en `biblioteca/imagenes/mmo/avatares/` (WebP, 900 px de alto, recortados al contorno como los anteriores): `rasgavelos.webp`, `cantora-faroles.webp`, `guardiana-ambar.webp`, `despertador-eco.webp`, `cartografo-grieta.webp`. Los antiguos siguen en la carpeta.
-- Falta la **Portadora de la Lumbre**: necesita recorte con IA (OpenAI sin crédito el 19 oct). Cuando exista `portadora-lumbre.webp`, se añade a la lista.
+- **Personajes nuevos** en `biblioteca/imagenes/mmo/avatares/` (WebP, 900 px de alto, recortados al contorno como los anteriores): `portadora-lumbre.webp`, `rasgavelos.webp`, `cantora-faroles.webp`, `guardiana-ambar.webp`, `despertador-eco.webp`, `cartografo-grieta.webp`. Portadora, Rasgavelos y Cartógrafo, recortados con IA (gpt-image-1.5, fondo transparente); los otros tres, en local (fondo liso). Los antiguos siguen en la carpeta.
 
 ## Los cambios en `mmo.html`
 
 ```js
-const AVATARES = ['rasgavelos.webp', 'cantora-faroles.webp', 'guardiana-ambar.webp', 'despertador-eco.webp', 'cartografo-grieta.webp'];
+const AVATARES = ['portadora-lumbre.webp', 'rasgavelos.webp', 'cantora-faroles.webp', 'guardiana-ambar.webp', 'despertador-eco.webp', 'cartografo-grieta.webp'];
 // Faroles pintados en la Marisma nueva (coordenadas de la escena 1920 × 1080):
 const PUESTOS_FAROLES = [[430, 741, 170], [1022, 581, 110], [1578, 731, 165], [1440, 581, 110]];
 ```
@@ -32,6 +31,6 @@ Calma, expedición en la Fronda, Canteras, Marisma y victoria a 1920 × 1080 en 
 
 - El subtítulo de la victoria («El Velo cede ante la compañía») se lee peor sobre el santuario claro.
 - Los cielos `noche` y `tormenta` oscurecen bastante los fondos nuevos.
-- Rasgavelos y el Cartógrafo llevan un recorte local (sin IA) con algo de neblina clara en el borde; sobre fondos claros no se nota.
+- El Cartógrafo perdió el mapa holográfico al recortarlo con IA, y su pierna de atrás sigue algo pálida (ya venía así en el boceto).
 
 La copia de prueba y `biblioteca/imagenes/mmo/luminoso/` se borran al integrar.
