@@ -6,6 +6,8 @@ import { setSender } from './core/output.js';
 import { setApprover } from './core/review.js';
 import { preguntarEnConsola, closeApprover } from './core/console-approver.js';
 import { getDb, closeDatabase } from './data/db.js';
+import { copiaDiaria } from './data/copias.js';
+import * as instancia from './core/instancia.js';
 import * as users from './data/users.js';
 import * as memory from './core/memory.js';
 import * as consent from './core/consent.js';
@@ -26,6 +28,7 @@ import { EFECTOS, mismoNombre } from './panel/efectos.js';
 import type { Server } from 'node:http';
 
 let panelServer: Server | null = null;
+let soltarCandado: (() => void) | null = null;
 
 /**
  * Arranque del sistema.
@@ -40,10 +43,28 @@ async function main(): Promise<void> {
   log.info('CRID4M Interaction System — Fase 5');
   log.info(`Dueño del canal: ${config.broadcasterLogin} · Interruptor: ${killswitch.status()}`);
 
+  // Antes que nada que toque datos o el chat: dos bots a la vez procesan
+  // cada mensaje dos veces y se bloquean la base de datos (6 oct 2026).
+  if (config.dbPath !== ':memory:') {
+    soltarCandado = await instancia.reservar(config.dbPath);
+    if (!soltarCandado) {
+      log.error('Ya hay un bot abierto con esta base de datos (otra ventana o terminal). Ciérralo antes de arrancar otro.');
+      process.exit(1);
+    }
+  }
+
   // Abrir la base de datos ANTES de conectar: si el esquema falla, mejor
   // enterarse con el chat aún sin escuchar que a mitad del primer mensaje.
   getDb();
   log.info(`SQLite: ${config.dbPath} · ${users.count()} usuario(s) conocidos`);
+  if (config.dbPath !== ':memory:') {
+    try {
+      const copia = copiaDiaria(getDb(), config.dbPath);
+      if (copia) log.info(`Copia de seguridad del día: ${copia}`);
+    } catch (err) {
+      log.warn(`No se pudo hacer la copia de seguridad del día: ${String(err)}`);
+    }
+  }
   // Lo que cambiaste en el panel (Ajustes) pasa por encima del .env.
   ajustes.cargarGuardados();
 
@@ -134,6 +155,7 @@ async function shutdown(signal: string): Promise<void> {
     await disconnect();
     closeApprover();
     closeDatabase();
+    soltarCandado?.();
   } catch (err) {
     log.warn(`Error al cerrar: ${String(err)}`);
   }

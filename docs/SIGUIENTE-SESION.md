@@ -2,6 +2,12 @@
 
 Traspaso para la próxima sesión. **Lo primero de todo está en la sección 00.**
 
+## Un solo bot y copia diaria de la base de datos (19 oct, Claude)
+
+- **Solo puede haber un bot abierto por base de datos.** El 6 oct se arrancó un segundo con el primero vivo: cada mensaje se procesó dos veces y 69 eventos se perdieron por «database is locked». Ahora el segundo se niega a arrancar y lo explica. **Codex: si arrancas el bot para una prueba con el de Marcos abierto, saldrá ese aviso; usa otra `DB_PATH` (el simulador ya usa la suya).** `src/core/instancia.ts`.
+- **Copia de la base de datos al arrancar**, una por día, en `data/copias/` (se conservan 10). Para recuperar una: cerrar el bot, borrar `crid4m.sqlite`, `-wal` y `-shm` y poner la copia con ese nombre. `src/data/copias.ts`.
+- 691 pruebas y TypeScript correctos; candado probado con dos procesos reales; copia probada sobre la base real en solo lectura. El bot abierto sigue con el código anterior hasta que Marcos lo reinicie.
+
 ## MMO El Linde del Velo: revisión y demo local (2 oct, Codex)
 
 - OBS no estaba emitiendo. Creada `✦ El Linde del Velo` con `ESC Linde del Velo`; tras la prueba, OBS volvió a `Principal`. El bot del proyecto no estaba arrancado: la fuente mostrará reconexión hasta que se inicie.
