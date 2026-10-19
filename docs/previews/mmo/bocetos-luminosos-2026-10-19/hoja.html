@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bocetos luminosos del Linde</title>
+<style>
+  :root { --fondo: #f4f1ea; --tinta: #1f2430; --suave: #5b6272; --tarjeta: #fff; --borde: #e2ddd2; --acento: #b06a12; }
+  @media (prefers-color-scheme: dark) { :root { --fondo: #15171d; --tinta: #eceae4; --suave: #a3a7b3; --tarjeta: #1e2129; --borde: #2c303a; --acento: #f0a24a; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--fondo); color: var(--tinta); font: 15px/1.5 system-ui, 'Segoe UI', sans-serif; }
+  main { max-width: 1280px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 40px 0 4px; }
+  p.intro { color: var(--suave); margin: 0 0 8px; max-width: 72ch; }
+  .pjs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 14px; margin-top: 16px; }
+  figure { margin: 0; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 10px; overflow: hidden; }
+  figure img { display: block; width: 100%; height: auto; background: #dfe7ef; cursor: zoom-in; }
+  figcaption { padding: 10px 12px 12px; }
+  figcaption strong { display: block; font-size: 15px; }
+  figcaption .fusion { color: var(--acento); font-size: 13px; font-weight: 600; }
+  figcaption .idea { color: var(--suave); font-size: 13px; margin-top: 4px; }
+  .mundo { display: grid; grid-template-columns: 1fr 2fr; gap: 14px; margin-top: 16px; align-items: start; }
+  .mundo .antes img { filter: saturate(.9); }
+  .etq { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
+  @media (max-width: 720px) { .mundo { grid-template-columns: 1fr; } }
+  dialog { padding: 0; border: 0; background: transparent; max-width: 96vw; max-height: 96vh; }
+  dialog img { max-width: 96vw; max-height: 92vh; display: block; }
+  dialog::backdrop { background: rgba(0,0,0,.8); }
+</style>
+</head>
+<body>
+<main>
+  <h1>El Linde del Velo, en luminoso</h1>
+  <p class="intro">Bocetos del 19 oct 2026. Personajes que mezclan las razas de Lineage 2 con las alas y el color de Aion 2; cada uno ligado a un lugar del Linde. Los mundos son los mismos lugares, de día y con energía. Pulsa una imagen para verla en grande.</p>
+
+  <h2>La compañía</h2>
+  <div class="pjs">
+    <figure><img src="pj-1-portadora-lumbre.png" alt=""><figcaption><strong>Portadora de la Lumbre</strong><span class="fusion">Humana templaria · alas de luz</span><div class="idea">Lleva la llama de la Última Lumbre en su maza-farol. La que abre las expediciones.</div></figcaption></figure>
+    <figure><img src="pj-2-rasgavelos.png" alt=""><figcaption><strong>Rasgavelos</strong><span class="fusion">Kamael · un ala de niebla</span><div class="idea">La raza de una sola ala de Lineage 2: su espada corta el Velo para que pase la compañía.</div></figcaption></figure>
+    <figure><img src="pj-3-cantora-faroles.png" alt=""><figcaption><strong>Cantora de los Faroles</strong><span class="fusion">Elfa · alas turquesa</span><div class="idea">Marisma de los Faroles: enciende los faroles hundidos cantando.</div></figcaption></figure>
+    <figure><img src="pj-4-guardiana-ambar.png" alt=""><figcaption><strong>Guardiana de Ámbar</strong><span class="fusion">Orca chamana · alas de hojas</span><div class="idea">Fronda Ámbar: hacha de savia con una hoja atrapada; abre camino entre las raíces.</div></figcaption></figure>
+    <figure><img src="pj-5-despertador-eco.png" alt=""><figcaption><strong>Despertador del Eco</strong><span class="fusion">Elfo oscuro · alas de cristal</span><div class="idea">Canteras del Eco: su bastón-diapasón despierta a los colosos de piedra.</div></figcaption></figure>
+    <figure><img src="pj-6-cartografo-grieta.png" alt=""><figcaption><strong>Cartógrafo de la Grieta</strong><span class="fusion">Humano pistolero · dron brújula</span><div class="idea">Dibuja los mapas que nadie había dibujado (crónica, capítulo II).</div></figcaption></figure>
+  </div>
+
+  <h2>Los mundos</h2>
+  <p class="intro">A la izquierda, el fondo que se usa hoy; a la derecha, el boceto nuevo.</p>
+  <div class="mundo"><figure class="antes"><span class="etq" style="padding:8px 12px 0">Ahora</span><img src="/biblioteca/imagenes/mmo/refugio.png" alt=""></figure><figure><img src="mundo-1-ultima-lumbre.png" alt=""><figcaption><strong>La Última Lumbre</strong><div class="idea">Pueblo-campamento en una isla flotante, con el faro de la llama y el Velo como una aurora de día.</div></figcaption></figure></div>
+  <div class="mundo"><figure class="antes"><span class="etq" style="padding:8px 12px 0">Ahora</span><img src="/biblioteca/imagenes/mmo/bosque.png" alt=""></figure><figure><img src="mundo-2-fronda-ambar.png" alt=""><figcaption><strong>Fronda Ámbar</strong><div class="idea">Árboles colosales de hoja dorada, ríos de savia y el santuario a pleno sol.</div></figcaption></figure></div>
+  <div class="mundo"><figure class="antes"><span class="etq" style="padding:8px 12px 0">Ahora</span><img src="/biblioteca/imagenes/mmo/cantera.png" alt=""></figure><figure><img src="mundo-3-canteras-eco.png" alt=""><figcaption><strong>Canteras del Eco</strong><div class="idea">Cañón de piedra clara con los rostros de los reyes y cristal violeta brillando al sol.</div></figcaption></figure></div>
+  <div class="mundo"><figure class="antes"><span class="etq" style="padding:8px 12px 0">Ahora</span><img src="/biblioteca/imagenes/mmo/marisma.png" alt=""></figure><figure><img src="mundo-4-marisma-faroles.png" alt=""><figcaption><strong>Marisma de los Faroles</strong><div class="idea">Laguna turquesa al atardecer, lotos, pasarelas y el faro blanco.</div></figcaption></figure></div>
+  <div class="mundo"><figure class="antes"><span class="etq" style="padding:8px 12px 0">Nuevo</span><div style="padding:12px;color:var(--suave);font-size:13px">No existe todavía: la crónica (capítulo X, «La grieta») la deja preparada.</div></figure><figure><img src="mundo-5-cuarta-tierra.png" alt=""><figcaption><strong>La cuarta tierra</strong><div class="idea">Archipiélago de islas en el cielo con la otra Lumbre, la antigua, dormida.</div></figcaption></figure></div>
+</main>
+<dialog id="grande"><img alt=""></dialog>
+<script>
+  const d = document.getElementById('grande');
+  document.querySelectorAll('figure img').forEach((img) => img.addEventListener('click', () => { d.querySelector('img').src = img.src; d.showModal(); }));
+  d.addEventListener('click', () => d.close());
+</script>
+</body>
+</html>
