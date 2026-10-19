@@ -119,7 +119,7 @@ export interface StreamViewersEvent extends BaseEvent {
  * @streamerbot/client, pero con los canjes esos tipos NO coincidían con lo
  * que llegaba de verdad (Fase 5): se leen de forma tolerante (camelCase,
  * snake_case y `user` anidado) y el primer payload real de cada uno se
- * guarda en logs/raw-events.log para comprobarlo.
+ * puede capturarse temporalmente para comprobarlo.
  */
 export interface ViewerSubEvent extends BaseEvent {
   type: 'viewer.sub';

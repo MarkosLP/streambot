@@ -70,6 +70,7 @@ export function cofreDeSuscriptor(meses: number, azar: Azar = Math.random): { bo
 
 export async function alSuscribirse(e: ViewerSubEvent, azar: Azar = Math.random): Promise<void> {
   const v = e.viewer;
+  if (consent.haPedidoOlvido(v.id)) return;
   if (v.id) suscriptores.apuntar(v.id, e.meses, e.nivel);
   if (!activo()) return;
   if (puedeRecibir(v)) await cofreSub(e, azar);
@@ -125,16 +126,18 @@ export function alBomba(e: ViewerGiftBombEvent, azar: Azar = Math.random): void 
 }
 
 function sumarATanda(regala: Viewer | null, recibe: Viewer[], bomba: number, prueba: boolean, azar: Azar): void {
-  for (const v of recibe) if (v.id) suscriptores.apuntar(v.id, 1);
-  const clave = regala?.id || 'anonimo';
+  const remitente = regala && !consent.haPedidoOlvido(regala.id) ? regala : null;
+  const destinatarios = recibe.filter((v) => !consent.haPedidoOlvido(v.id));
+  for (const v of destinatarios) if (v.id) suscriptores.apuntar(v.id, 1);
+  const clave = remitente?.id || 'anonimo';
   let t = tandas.get(clave);
   if (t) clearTimeout(t.reloj);
   else {
-    t = { regala, recibe: [], bomba: 0, prueba, reloj: setTimeout(() => {}, 0) };
+    t = { regala: remitente, recibe: [], bomba: 0, prueba, reloj: setTimeout(() => {}, 0) };
     tandas.set(clave, t);
   }
   // Sin repetir a nadie: el aviso de bomba y los sueltos pueden traer a los mismos.
-  for (const v of recibe) if (!t.recibe.some((x) => (x.id && x.id === v.id) || (x.login && x.login === v.login))) t.recibe.push(v);
+  for (const v of destinatarios) if (!t.recibe.some((x) => (x.id && x.id === v.id) || (x.login && x.login === v.login))) t.recibe.push(v);
   t.bomba = Math.max(t.bomba, bomba);
   const tanda = t;
   tanda.reloj = setTimeout(() => { tandas.delete(clave); void cerrarTanda(tanda, azar); }, ventanaMs);
@@ -143,8 +146,9 @@ function sumarATanda(regala: Viewer | null, recibe: Viewer[], bomba: number, pru
 
 async function cerrarTanda(t: Tanda, azar: Azar): Promise<void> {
   if (!activo()) return;
+  const regala = t.regala && !consent.haPedidoOlvido(t.regala.id) ? t.regala : null;
   const n = Math.max(t.recibe.length, t.bomba);
-  const quien = t.regala ? conTitulo(t.regala) : 'Alguien anónimo';
+  const quien = regala ? conTitulo(regala) : 'Alguien anónimo';
 
   // Un cofre de bienvenida para cada quien la recibe.
   const bienvenida: Reparto[] = [];
@@ -157,41 +161,40 @@ async function cerrarTanda(t: Tanda, azar: Azar): Promise<void> {
 
   // Y para quien regala, un Cofre del tesoro por sub (hasta TOPE_REGALADOR).
   const suyos: Botin[] = [];
-  if (t.regala && puedeRecibir(t.regala)) {
+  if (regala && puedeRecibir(regala)) {
     for (let i = 0; i < Math.min(n, TOPE_REGALADOR); i++) {
       const botin = quizaMecenas(tirar('oro', azar), azar);
-      lootDb.dar(t.regala.id, t.regala.displayName, botin, 'suscriptor');
+      lootDb.dar(regala.id, regala.displayName, botin, 'suscriptor');
       suyos.push(botin);
     }
     const mejor = [...suyos].sort((a, b) => rango(b) - rango(a))[0];
-    if (mejor) enPantalla(t.regala.displayName, mejor, 'suscriptor');
+    if (mejor) enPantalla(regala.displayName, mejor, 'suscriptor');
   }
 
   const para = bienvenida.length === 1 ? `Cofre de bienvenida para @${bienvenida[0]!.viewer.displayName} → ${etiqueta(bienvenida[0]!.botin)}` :
     bienvenida.length ? `Cofre de bienvenida para ${bienvenida.length}` : '';
   // El aviso de bomba puede no decir quién las recibe: entonces solo se nombra a quien regala.
-  const recompensa = suyos.length ? `${t.regala!.displayName} se lleva ${suyos.length === 1 ? `→ ${etiqueta(suyos[0]!)}` : `${suyos.length} cofres del tesoro (el mejor: ${etiqueta([...suyos].sort((a, b) => rango(b) - rango(a))[0]!)})`}` : '';
+  const recompensa = suyos.length ? `${regala!.displayName} se lleva ${suyos.length === 1 ? `→ ${etiqueta(suyos[0]!)}` : `${suyos.length} cofres del tesoro (el mejor: ${etiqueta([...suyos].sort((a, b) => rango(b) - rango(a))[0]!)})`}` : '';
   await decir(
     `🎁 ¡${quien} regala ${n === 1 ? 'una sub' : `${n} subs`}! ${[para, recompensa].filter(Boolean).join(' · ')}`.trim(),
-    [...(t.regala ? [t.regala.login] : []), ...(bienvenida.length === 1 ? [bienvenida[0]!.viewer.login] : [])],
-    `regalo ${n}: ${t.regala?.login ?? 'anónimo'}`,
-    t.regala?.id,
+    [...(regala ? [regala.login] : []), ...(bienvenida.length === 1 ? [bienvenida[0]!.viewer.login] : [])],
+    `regalo ${n}: ${regala?.login ?? 'anónimo'}`,
+    regala?.id,
   );
 
   // Con un jefe en pie, las subs regaladas pegan: Refuerzos.
   const sinOlvido = (v: Viewer) => !v.id || !consent.haPedidoOlvido(v.id);
-  const regala = t.regala && sinOlvido(t.regala) ? t.regala : null;
   for (const texto of jefe.refuerzos(regala, t.recibe.filter(sinOlvido), n, azar) ?? []) {
-    await decir(texto, [], `refuerzos ${n}`, t.regala?.id);
+    await decir(texto, [], `refuerzos ${n}`, regala?.id);
   }
 
   // Muchas de golpe: que llueva para todo el chat.
   if (n >= LLUVIA_DESDE) {
     // En una prueba del panel, no se reparte nada a la gente de verdad del chat.
     if (t.prueba) {
-      await decir(`🌧️ ¡Lluvia de cofres por las ${n} subs de ${t.regala?.displayName ?? 'alguien anónimo'}! (Es una prueba: en un regalo de verdad, cofre para todo el chat.)`, [], `lluvia de prueba ${n}`);
+      await decir(`🌧️ ¡Lluvia de cofres por las ${n} subs de ${regala?.displayName ?? 'alguien anónimo'}! (Es una prueba: en un regalo de verdad, cofre para todo el chat.)`, [], `lluvia de prueba ${n}`);
     } else {
-      const r = await regalarCofre({ azar, inicio: `🌧️ ¡Lluvia de cofres por las ${n} subs de ${t.regala?.displayName ?? 'alguien anónimo'}! ` });
+      const r = await regalarCofre({ azar, inicio: `🌧️ ¡Lluvia de cofres por las ${n} subs de ${regala?.displayName ?? 'alguien anónimo'}! ` });
       if (!r.ok) log.info(`Lluvia de cofres: ${r.motivo}`);
     }
   }
@@ -212,6 +215,7 @@ let jefeRaidMs = JEFE_RAID_MS;
 export async function alRecibirRaid(e: ChannelRaidEvent, azar: Azar = Math.random): Promise<void> {
   if (!activo()) return;
   const v = e.desde;
+  if (consent.haPedidoOlvido(v.id)) return;
   let premio = '';
   if (puedeRecibir(v)) {
     const botin = tirar('oro', azar);

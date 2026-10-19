@@ -69,6 +69,12 @@ export function recordarVisto(viewer: Viewer, now = Date.now()): void {
   vistos.set(viewer.login.toLowerCase(), { viewer, at: now });
 }
 
+/** Borra también la presencia temporal cuando una persona pide el olvido. */
+export function olvidar(twitchId: string): void {
+  actividad.delete(twitchId);
+  for (const [login, dato] of vistos) if (dato.viewer.id === twitchId) vistos.delete(login);
+}
+
 /** Alguien que ha escrito en la ventana de actividad, buscado por su login. */
 export function buscarPresente(login: string, now = Date.now()): Viewer | null {
   const v = vistos.get(login.replace(/^@/, '').toLowerCase());

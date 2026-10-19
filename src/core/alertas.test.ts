@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { configureDatabase, truncateAll, getDb } from '../data/db.js';
 import { normalize, type DomainEvent } from './events.js';
 import * as alertas from './alertas.js';
+import * as consent from './consent.js';
 
 /**
  * Alertas y panel rotativo: qué avisos salen, qué se cuenta para la meta y
@@ -47,6 +48,26 @@ describe('alertas', () => {
     assert.equal(p.prueba, true);
     assert.equal(alertas.estado().mes.follows, 1);
     assert.equal(alertas.paraAlertas().alertas.length, 2);
+  });
+
+  test('!olvidame retira el último follow y la alerta, también después de releer ajustes', () => {
+    alertas.cambiarAjustes({ alertas: { follow: true } });
+    const e = ev('Twitch.Follow', { user_id: 'id-ana', user_login: 'ana', user_name: 'Ana' });
+    assert.ok(alertas.alEvento(e));
+    consent.olvidar('id-ana', 'Ana');
+    assert.equal(alertas.paraRotativo().ultimoFollow, null);
+    assert.equal(alertas.paraAlertas().alertas.length, 0);
+    alertas.reset();
+    assert.equal(alertas.paraRotativo().ultimoFollow, null);
+    assert.equal(alertas.alEvento(e), null);
+  });
+
+  test('!olvidame retira un regalo que nombra al destinatario o al donante', () => {
+    const regalo = ev('Twitch.GiftSub', { userId: 'id-luis', userName: 'luis', displayName: 'Luis', recipientUserId: 'id-ana', recipientUserName: 'ana', recipientDisplayName: 'Ana' });
+    alertas.alEvento(regalo);
+    assert.equal(alertas.paraRotativo().ultimoSub?.quien, 'Ana');
+    consent.olvidar('id-luis', 'Luis');
+    assert.equal(alertas.paraRotativo().ultimoSub, null);
   });
 
   test('dejar de seguir y volver no repite la alerta; los bots no cuentan', () => {

@@ -2,7 +2,7 @@ import { StreamerbotClient, type StreamerbotEventsSubscription } from '@streamer
 import { config } from '../config.js';
 import { log, captureRaw } from '../core/logger.js';
 import { normalize, type Viewer } from '../core/events.js';
-import { handleEvent } from '../core/handler.js';
+import { eventoDePersonaOlvidada, handleEvent } from '../core/handler.js';
 
 /**
  * Único archivo que sabe que Streamer.bot existe.
@@ -17,10 +17,8 @@ import { handleEvent } from '../core/handler.js';
 /**
  * Eventos a los que nos suscribimos.
  *
- * ChatMessage y RewardRedemption están normalizados. Los demás llegan como
- * eventos `raw` y se guardan en logs/raw-events.log: es la forma de tener
- * payloads reales con los que escribir sus normalizadores en la Fase 3,
- * en vez de deducirlos de la documentación.
+ * La mayoría se normaliza. La captura cruda, si se activa expresamente,
+ * ayuda a diagnosticar formas nuevas de payload sin dejarla encendida siempre.
  */
 // El tipo no es decorativo: si escribes mal un nombre de evento,
 // `npm run typecheck` lo caza antes de llegar al directo.
@@ -152,8 +150,11 @@ export async function connect(): Promise<void> {
       client.on(eventName as any, async (payload: any) => {
         try {
           // Subs, regalos, bits y raids: su forma aún no se ha visto de verdad.
-          if (/^Twitch\.(Sub|ReSub|GiftSub|GiftBomb|Cheer|Raid|Follow)$/.test(eventName)) captureRaw(eventName, payload?.data);
-          await handleEvent(normalize(eventName, payload?.data, 'streamerbot'));
+          const event = normalize(eventName, payload?.data, 'streamerbot');
+          if (/^Twitch\.(Sub|ReSub|GiftSub|GiftBomb|Cheer|Raid|Follow)$/.test(eventName) && !eventoDePersonaOlvidada(event)) {
+            captureRaw(eventName, payload?.data);
+          }
+          await handleEvent(event);
         } catch (err) {
           // Un evento malformado nunca debe tumbar el proceso en mitad de un directo.
           log.error(`Fallo procesando ${eventName}: ${String(err)}`);

@@ -59,6 +59,18 @@ function isIgnored(viewer: Viewer): boolean {
   return esBot(viewer.login) || viewer.login === config.broadcasterLogin;
 }
 
+export function eventoDePersonaOlvidada(event: DomainEvent): boolean {
+  if (event.type === 'viewer.message') return event.text.trim().toLowerCase() === '!olvidame' || consent.haPedidoOlvido(event.viewer.id);
+  if (event.type === 'viewer.redeem' || event.type === 'viewer.follow' || event.type === 'viewer.sub' || event.type === 'viewer.cheer') {
+    return consent.haPedidoOlvido(event.viewer.id);
+  }
+  if (event.type === 'viewer.giftsub') return consent.haPedidoOlvido(event.recibe.id) || !!event.regala && consent.haPedidoOlvido(event.regala.id);
+  if (event.type === 'viewer.giftbomb') return !!event.regala && consent.haPedidoOlvido(event.regala.id)
+    || event.recibe.some((v) => consent.haPedidoOlvido(v.id));
+  if (event.type === 'channel.raid') return consent.haPedidoOlvido(event.desde.id);
+  return false;
+}
+
 export async function handleEvent(event: DomainEvent): Promise<void> {
   // Llega cada minuto: al contador de OBS y nada más, sin una línea por aviso en el registro.
   if (event.type === 'stream.viewers') {
@@ -67,8 +79,12 @@ export async function handleEvent(event: DomainEvent): Promise<void> {
     return;
   }
 
-  log.evento(`<${event.type}> ${describe(event)}`, `<${event.type}> ${describePrivado(event)}`);
-  log.debug('evento normalizado', event);
+  const privado = eventoDePersonaOlvidada(event);
+  if (privado) log.evento(`<${event.type}> cuenta excluida`, `<${event.type}> cuenta excluida`);
+  else {
+    log.evento(`<${event.type}> ${describe(event)}`, `<${event.type}> ${describePrivado(event)}`);
+    log.debug('evento normalizado', event);
+  }
 
   if (event.type === 'raw') {
     captureRaw(event.eventName, event.payload);
@@ -88,6 +104,7 @@ export async function handleEvent(event: DomainEvent): Promise<void> {
   }
 
   if (event.type === 'viewer.redeem') {
+    if (consent.haPedidoOlvido(event.viewer.id)) return;
     await handleRedeem(event);
     return;
   }
@@ -97,11 +114,14 @@ export async function handleEvent(event: DomainEvent): Promise<void> {
   // comprobarla con el primero que llegue de verdad.
   // Follows: solo la alerta y el «último follow» del panel rotativo (alertas.ts).
   if (event.type === 'viewer.follow') {
+    if (consent.haPedidoOlvido(event.viewer.id)) return;
     alertas.alEvento(event);
     return;
   }
 
   if (event.type === 'viewer.sub' || event.type === 'viewer.giftsub' || event.type === 'viewer.giftbomb' || event.type === 'viewer.cheer' || event.type === 'channel.raid') {
+    if ((event.type === 'viewer.sub' || event.type === 'viewer.cheer') && consent.haPedidoOlvido(event.viewer.id)) return;
+    if (event.type === 'channel.raid' && consent.haPedidoOlvido(event.desde.id)) return;
     // La alerta en pantalla va antes que el Loot: si el Loot fallara, el aviso sale igual.
     alertas.alEvento(event);
     if (event.type === 'viewer.sub') await mecenas.alSuscribirse(event);
@@ -165,6 +185,25 @@ async function handleMessage(event: ViewerMessageEvent): Promise<void> {
   const { viewer } = event;
   const text = event.text.trim();
 
+  // Los controles siguen disponibles, pero una persona olvidada no vuelve a
+  // entrar en presencia, suscriptores, Loot ni ninguna interacción.
+  const control = matchControlCommand(text, viewer);
+  if (control === 'olvidar') {
+    const borrado = consent.olvidar(viewer.id, viewer.displayName);
+    await send({
+      text: `@${viewer.displayName} hecho, no guardo nada tuyo y no volveré a hacerlo ` +
+        `(${borrado.memories} recuerdo(s) borrados).`,
+      reason: 'olvidame',
+      allowedMentions: [viewer.login],
+      solicitado: true,
+    });
+    return;
+  }
+  if (consent.haPedidoOlvido(viewer.id)) {
+    if (control === 'ping') await send({ text: `pong, ${viewer.displayName}`, reason: 'sonda-verificacion', solicitado: true });
+    return;
+  }
+
   // Quién anda por el chat, para poder retarle a un duelo. Incluye al dueño
   // del canal; los bots no.
   if (!esBot(viewer.login)) loot.recordarVisto(viewer);
@@ -180,27 +219,9 @@ async function handleMessage(event: ViewerMessageEvent): Promise<void> {
 
   // Los comandos de control se atienden antes que nada: tienen que funcionar
   // aunque el resto del sistema esté apagado.
-  const control = matchControlCommand(text, viewer);
   if (control !== null) {
     // Escribir un comando también es estar presente. Se registra igual, para
     // que quien entre soltando un !ping no se quede fuera de la base de datos.
-    if (control === 'olvidar') {
-      // Ojo con el orden: NO se registra la presencia de quien acaba de pedir
-      // que le olvidemos. Un users.touch() aquí volvería a crear la ficha que
-      // el borrado acaba de eliminar.
-      const borrado = consent.olvidar(viewer.id);
-      chatReciente.olvidar(viewer.id);
-      await send({
-        text:
-          `@${viewer.displayName} hecho, no guardo nada tuyo y no volveré a hacerlo ` +
-          `(${borrado.memories} recuerdo(s) borrados).`,
-        reason: 'olvidame',
-        allowedMentions: [viewer.login],
-        solicitado: true,
-      });
-      return;
-    }
-
     if (!isIgnored(viewer)) users.touch(viewer);
     if (control === 'ping') {
       await send({ text: `pong, ${viewer.displayName}`, reason: 'sonda-verificacion', solicitado: true });

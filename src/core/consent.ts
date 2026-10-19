@@ -1,6 +1,10 @@
 import { getDb, nowIso } from '../data/db.js';
 import * as suscriptores from '../data/suscriptores.js';
 import * as mmo from '../interactions/mmo/index.js';
+import * as alertas from './alertas.js';
+import * as chatReciente from './chat-reciente.js';
+import * as lootSistema from '../interactions/loot/index.js';
+import * as novedadesLoot from '../interactions/loot/novedades.js';
 import { log } from './logger.js';
 
 /**
@@ -48,13 +52,19 @@ export function haPedidoOlvido(twitchId: string): boolean {
  * hiciera al revés y algo fallara en medio, quedaría la persona borrada pero
  * sin la marca, y el siguiente mensaje suyo la volvería a registrar.
  */
-export function olvidar(twitchId: string): Borrado {
+export function olvidar(twitchId: string, nombreActual?: string): Borrado {
   const db = getDb();
+  const nombreConocido = nombreActual ?? (db.prepare('SELECT display_name FROM users WHERE twitch_id = ?').get(twitchId) as { display_name: string } | undefined)?.display_name;
 
   db.prepare(
     'INSERT INTO consent (twitch_id, opted_out, at) VALUES (?, 1, ?) ' +
       'ON CONFLICT(twitch_id) DO UPDATE SET opted_out = 1, at = excluded.at',
   ).run(twitchId, nowIso());
+
+  alertas.olvidar(twitchId, nombreConocido);
+  chatReciente.olvidar(twitchId);
+  lootSistema.olvidar(twitchId);
+  if (nombreConocido) novedadesLoot.olvidar(nombreConocido);
 
   const memories = db.prepare('DELETE FROM memories WHERE twitch_id = ?').run(twitchId);
   const interactions = db.prepare('DELETE FROM interactions WHERE twitch_id = ?').run(twitchId);
@@ -79,7 +89,7 @@ export function olvidar(twitchId: string): Borrado {
   };
 
   log.info(
-    `!olvidame de ${twitchId}: ${borrado.memories} recuerdo(s), ` +
+    `!olvidame: ${borrado.memories} recuerdo(s), ` +
       `${borrado.interactions} interaccion(es) y ${borrado.users} ficha(s) borradas.`,
   );
 

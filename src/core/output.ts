@@ -36,10 +36,11 @@ export type SendOutcome =
 
 export async function send(message: OutboundMessage): Promise<SendOutcome> {
   const verdict = policy.evaluate(message);
+  const textoLog = message.reason === 'olvidame' ? '[confirmación de olvido]' : message.text;
 
   if (!verdict.ok) {
     log.warn(`SALIDA BLOQUEADA (${verdict.rejection}) en "${message.reason}": ${verdict.detail}`);
-    log.debug(`Texto rechazado: ${message.text}`);
+    log.debug(`Texto rechazado: ${textoLog}`);
     return { sent: false, rejection: verdict.rejection, detail: verdict.detail };
   }
 
@@ -52,7 +53,7 @@ export async function send(message: OutboundMessage): Promise<SendOutcome> {
   }
 
   if (config.dryRun) {
-    log.info(`[SIMULADO · ${message.reason}] ${verdict.text}`);
+    log.info(`[SIMULADO · ${message.reason}] ${message.reason === 'olvidame' ? textoLog : verdict.text}`);
     policy.registerSent(Date.now(), message.solicitado === true);
     return { sent: true, dryRun: true };
   }
@@ -65,7 +66,7 @@ export async function send(message: OutboundMessage): Promise<SendOutcome> {
   try {
     await sender(verdict.text);
     policy.registerSent(Date.now(), message.solicitado === true);
-    log.info(`[ENVIADO · ${message.reason}] ${verdict.text}`);
+    log.info(message.reason === 'olvidame' ? '[ENVIADO · olvidame] Confirmación enviada.' : `[ENVIADO · ${message.reason}] ${verdict.text}`);
     return { sent: true, dryRun: false };
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);

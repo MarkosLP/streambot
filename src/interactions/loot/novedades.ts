@@ -21,6 +21,13 @@ export function recientes(now = Date.now()): Novedad[] {
   return fila.filter((e) => now - e.at >= 0 && now - e.at < VIGENCIA_MS);
 }
 
+export function olvidar(nombre: string): void {
+  if (!nombre) return;
+  for (let i = fila.length - 1; i >= 0; i--) {
+    if (fila[i]!.quien.toLowerCase() === nombre.toLowerCase()) fila.splice(i, 1);
+  }
+}
+
 export function reset(): void {
   fila.length = 0;
   siguiente = 1;

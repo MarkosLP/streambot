@@ -2,7 +2,7 @@
 
 Sistema de interacciones para el canal de Twitch **Crid4m**.
 
-**Estado: FASE 5 — primera interacción con IA.** Recibe eventos de Twitch, consulta SQLite, llama a Claude cuando toca y **responde en el chat**.
+**Estado: sistema local en evolución.** Recibe eventos de Twitch mediante Streamer.bot, ofrece interacciones de chat, Loot, El Linde del Velo y un panel local con overlays para OBS. Las pruebas locales no sustituyen una comprobación supervisada en directo.
 
 La propuesta completa está en [docs/](docs/): arquitectura, catálogo de interacciones, roadmap y riesgos.
 
@@ -186,11 +186,11 @@ No pasa nada: el sistema reintenta solo, de forma indefinida. Pero el intervalo 
 
 En la consola solo verás un aviso al perder la conexión y otro al recuperarla. El ruido de los reintentos está silenciado a propósito para que no tape los eventos del chat; si quieres verlo, arranca con `LOG_LEVEL=debug`.
 
-### `logs/raw-events.log`
+### Captura temporal de eventos crudos
 
-Los eventos que todavía no sabemos normalizar (follows, subs, raids…) se guardan ahí en crudo. No es un log de errores: es **materia prima** para escribir sus normalizadores en la Fase 3 con datos reales en lugar de deducirlos de la documentación.
+La captura está desactivada por defecto porque los payloads completos pueden contener datos de espectadores. Para investigar un evento concreto, activa `CAPTURE_RAW_EVENTS=true` durante el tiempo necesario. Se guardan en `logs/raw-events-AAAA-MM-DD.log` y se retiran al arrancar el bot cuando tienen más de 14 días. El archivo antiguo `logs/raw-events.log` también se retira si lleva más de 14 días sin usarse.
 
-Se puede desactivar con `CAPTURE_RAW_EVENTS=false`.
+Después de investigar, vuelve a `CAPTURE_RAW_EVENTS=false` en tu `.env` local.
 
 ---
 

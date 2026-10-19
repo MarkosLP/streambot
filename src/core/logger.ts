@@ -1,4 +1,4 @@
-import { appendFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { config, type LogLevel } from '../config.js';
 
@@ -75,8 +75,13 @@ export function activarArchivo({ ahora = new Date(), carpeta = 'logs' }: { ahora
     mkdirSync(carpetaLogs, { recursive: true });
     const limite = ahora.getTime() - DIAS_LOGS * 86_400_000;
     for (const nombre of readdirSync(carpetaLogs)) {
-      const m = /^bot-(\d{4}-\d{2}-\d{2})\.log$/.exec(nombre);
+      const m = /^(?:bot|raw-events)-(\d{4}-\d{2}-\d{2})\.log$/.exec(nombre);
       if (m && new Date(`${m[1]}T23:59:59`).getTime() < limite) rmSync(join(carpetaLogs, nombre), { force: true });
+      // Formato anterior: un único archivo sin fecha. Se conserva si se usó
+      // hace menos de 14 días y se retira cuando deja de estar vigente.
+      if (nombre === 'raw-events.log' && statSync(join(carpetaLogs, nombre)).mtimeMs < limite) {
+        rmSync(join(carpetaLogs, nombre), { force: true });
+      }
     }
   } catch (err) {
     console.warn(`${stamp()} [WARN ] No se pudo preparar la carpeta de logs: ${String(err)}`);
@@ -90,9 +95,17 @@ export function desactivarArchivo(): void {
 }
 
 /** El archivo de hoy, en hora local: un directo que pasa de medianoche sigue en el suyo. */
-export function archivoDeHoy(ahora = new Date()): string {
+function fechaLocal(ahora: Date): string {
   const d = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(ahora.getDate()).padStart(2, '0')}`;
-  return join(carpetaLogs, `bot-${d}.log`);
+  return d;
+}
+
+export function archivoDeHoy(ahora = new Date()): string {
+  return join(carpetaLogs, `bot-${fechaLocal(ahora)}.log`);
+}
+
+export function archivoCrudoDeHoy(ahora = new Date()): string {
+  return join(carpetaLogs, `raw-events-${fechaLocal(ahora)}.log`);
 }
 
 function alArchivo(linea: string): void {
@@ -122,17 +135,15 @@ export const log = {
 };
 
 /**
- * Guarda en logs/raw-events.log los payloads de eventos que todavía no
- * normalizamos. No es un log de depuración: es materia prima para escribir
- * los normalizadores de la Fase 3 contra datos reales en vez de contra
- * la documentación.
+ * Captura temporal de payloads para diagnosticar cambios en Streamer.bot.
+ * Solo se activa expresamente y se rota por día, con 14 días de retención.
  */
-export function captureRaw(eventName: string, payload: unknown): void {
-  if (!config.captureRawEvents) return;
+export function captureRaw(eventName: string, payload: unknown, habilitado = config.captureRawEvents): void {
+  if (!habilitado) return;
   try {
-    mkdirSync('logs', { recursive: true });
+    mkdirSync(carpetaLogs, { recursive: true });
     const entry = { at: new Date().toISOString(), event: eventName, payload };
-    appendFileSync('logs/raw-events.log', JSON.stringify(entry) + '\n', 'utf8');
+    appendFileSync(archivoCrudoDeHoy(), JSON.stringify(entry) + '\n', 'utf8');
   } catch (err) {
     // Nunca dejamos que un fallo de escritura tumbe el proceso durante un directo.
     log.warn(`No se pudo guardar el payload de ${eventName}: ${String(err)}`);

@@ -137,7 +137,7 @@ export const config = {
   },
 
   logLevel: levelRaw as LogLevel,
-  captureRawEvents: bool('CAPTURE_RAW_EVENTS', true),
+  captureRawEvents: bool('CAPTURE_RAW_EVENTS', false),
   broadcasterLogin: str('BROADCASTER_LOGIN', 'crid4m').toLowerCase(),
 
   /** Archivo SQLite. El simulador y los tests usan otro distinto. */

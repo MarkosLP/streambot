@@ -1,9 +1,9 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { activarArchivo, archivoDeHoy, desactivarArchivo, log } from './logger.js';
+import { activarArchivo, archivoCrudoDeHoy, archivoDeHoy, captureRaw, desactivarArchivo, log } from './logger.js';
 import { describePrivado, normalize } from './events.js';
 
 /** El registro en disco (28 sep 2026): uno por día, 14 días, sin lo que escribe la gente. */
@@ -35,9 +35,21 @@ test('activado, cada línea va al archivo del día; los eventos, sin lo que escr
 test('borra los días de hace más de 14 y deja los recientes', () => {
   const dir = carpeta();
   for (const d of ['2026-09-01', '2026-09-13', '2026-09-20']) writeFileSync(join(dir, `bot-${d}.log`), 'x');
-  writeFileSync(join(dir, 'raw-events.log'), 'x');
+  for (const d of ['2026-09-01', '2026-09-20']) writeFileSync(join(dir, `raw-events-${d}.log`), 'x');
+  const antiguo = join(dir, 'raw-events.log');
+  writeFileSync(antiguo, 'x');
+  utimesSync(antiguo, new Date('2026-09-01'), new Date('2026-09-01'));
   activarArchivo({ carpeta: dir, ahora: new Date('2026-09-28T12:00:00') });
-  assert.deepEqual(readdirSync(dir).sort(), ['bot-2026-09-20.log', 'raw-events.log']);
+  assert.deepEqual(readdirSync(dir).sort(), ['bot-2026-09-20.log', 'raw-events-2026-09-20.log']);
+});
+
+test('la captura cruda optativa usa un archivo diario en la carpeta configurada', () => {
+  const dir = carpeta();
+  activarArchivo({ carpeta: dir });
+  captureRaw('Twitch.Follow', { user: 'Ana' });
+  assert.deepEqual(readdirSync(dir), []);
+  captureRaw('Twitch.Follow', { user: 'Ana' }, true);
+  assert.match(readFileSync(archivoCrudoDeHoy(), 'utf8'), /Twitch.Follow/);
 });
 
 test('del chat queda el comando y sus argumentos cortos, no la charla ni lo largo', () => {
