@@ -2,6 +2,13 @@
 
 Traspaso para la próxima sesión. **Lo primero de todo está en la sección 00.**
 
+## El Linde del Velo, ya luminoso — dónde lo dejamos (19 oct, Claude)
+
+- **Hecho y guardado:** mundos de día y compañía de seis personajes (Lineage 2 × Aion 2) en la escena real, más animaciones y ráfagas de Codex. Bocetos y capturas en `docs/previews/mmo/bocetos-luminosos-2026-10-19/hoja.html`; encargo en `ENCARGO-CODEX-LINDE-LUMINOSO.md`.
+- **Codex se quedó sin cuota** a las 15:56 en mitad de «más acción» y no guardó nada: Claude pasó su comprobación final (697 pruebas y 10 visuales correctas) y lo guardó en `8ffcd03` (`!olvidame`) y `6a22c14` (Linde).
+- **Pendiente:** el texto de los sucesos (naranja en cursiva) se lee mal sobre los fondos claros; el Cartógrafo perdió su mapa holográfico al recortarlo; la «cuarta tierra» tiene boceto pero no región. Probar en OBS de verdad cuando Marcos lo diga (no se ha tocado OBS).
+- Para ver si Codex terminó: su registro está en `~/.codex/sessions/AAAA/MM/DD/*.jsonl` (`task_complete` sin mensaje y `used_percent: 100` = se cortó).
+
 ## Un solo bot y copia diaria de la base de datos (19 oct, Claude)
 
 - **Solo puede haber un bot abierto por base de datos.** El 6 oct se arrancó un segundo con el primero vivo: cada mensaje se procesó dos veces y 69 eventos se perdieron por «database is locked». Ahora el segundo se niega a arrancar y lo explica. **Codex: si arrancas el bot para una prueba con el de Marcos abierto, saldrá ese aviso; usa otra `DB_PATH` (el simulador ya usa la suya).** `src/core/instancia.ts`.
