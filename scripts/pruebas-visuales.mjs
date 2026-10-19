@@ -148,17 +148,74 @@ try {
     assert.equal(await evaluar("document.querySelectorAll('#faroles .encendido').length"),3,'el avance enciende otro farol');
     assert.equal(await evaluar("document.querySelector('#compania-viva figure.avanza') !== null"),true,'el personaje reacciona');
     assert.equal(await evaluar("document.querySelector('#capas').classList.contains('impulso')"),true,'la cámara sigue el avance');
+    assert.equal(await evaluar("getComputedStyle(document.querySelector('#capas')).animationDuration"),'0.85s','el impulso conserva su duración breve');
     assert.equal(await evaluar("document.querySelector('#acciones').textContent.includes('farol hundido')"),true,'la acción de prueba corresponde a la Marisma');
     await evaluar("document.querySelector('#demo-controles').hidden=true; document.querySelector('#aventurero').hidden=true");
     await esperar(300);
     await captura('mmo-marisma-avance');
   }
+  if(caso==='mmo-climas') {
+    await abrir('/biblioteca/overlays/mmo.html?demo=1&auto=marisma',1920,1080);
+    await evaluar("document.querySelector('#demo-controles').hidden=true;document.querySelector('#transicion-mundo').classList.remove('viaje');document.querySelector('#aventurero').hidden=true");
+    for(const clima of ['amanecer','noche','tormenta']) {
+      await evaluar(`demo.clima='${clima}';demoPintar();document.querySelector('#momento-vivo').hidden=true`);
+      await esperar(1750);
+      assert.equal(await evaluar('document.body.dataset.clima'),clima,'el estado conserva el clima de la expedición');
+      await captura(`mmo-clima-${clima}`);
+    }
+  }
+  if(caso==='mmo-materia') {
+    await abrir('/biblioteca/overlays/mmo.html?demo=1',1920,1080);
+    await pedir('Page.bringToFront');
+    await pedir('Emulation.setFocusEmulationEnabled',{enabled:true});
+    const muestras = "(()=>{const c=document.querySelector('#efecto-region');const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let visibles=0;for(let i=3;i<d.length;i+=4)if(d[i]>0)visibles++;return visibles})()";
+    const muestrasAccion = muestras.replace('#efecto-region','#efecto-accion');
+    for(const region of ['bosque','cantera','marisma']) {
+      await pedir('Page.bringToFront');
+      await evaluar(`demoAccion('${region==='bosque'?'reiniciar':region}')`);
+      if(region==='bosque') await evaluar("demoAccion('explorar')");
+      await evaluar("document.querySelector('#demo-controles').hidden=true;document.querySelector('#transicion-mundo').classList.remove('viaje')");
+      await esperar(1600);
+      let pixels=0;
+      for(let intento=0;intento<25&&pixels<=100;intento++){pixels=await evaluar(muestras);if(pixels<=100){await pedir('Page.bringToFront');await esperar(100);}}
+      assert.ok(pixels>100,'el ambiente pintado contiene luz visible');
+      await captura(`mmo-materia-${region}-reposo`);
+      const antes=Number(await evaluar("document.documentElement.dataset.segmentos || 0"));
+      await evaluar("demoAccion('explorar')");
+      assert.equal(Number(await evaluar("document.documentElement.dataset.segmentos || 0")),antes+1,'cada aporte de prueba dispara una reacción nueva');
+      await esperar(500);
+      assert.ok(await evaluar(muestrasAccion)>100,'el aporte sale de un personaje visible');
+      await captura(`mmo-materia-${region}-aporte`);
+      await esperar(450);
+      await captura(`mmo-materia-${region}-impacto`);
+      await esperar(300);
+      await captura(`mmo-materia-${region}-respuesta`);
+      if(region==='bosque') assert.equal(await evaluar("document.querySelector('#momento-titulo').textContent"),'El Velo se abre','el primer aporte presenta la expedición');
+    }
+    await pedir('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+    await pedir('Page.bringToFront');
+    await esperar(500);
+    assert.equal(await evaluar(muestras),0,'movimiento reducido detiene y limpia el lienzo');
+    assert.equal(await evaluar(muestrasAccion),0,'movimiento reducido limpia la accion del personaje');
+    await pedir('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+    await evaluar("demo.acciones.unshift({quien:'',texto:'Un cuervo vigila el sendero.',at:new Date().toISOString(),suceso:true});demoPintar()");
+    assert.equal(await evaluar("document.querySelector('#momento-titulo').textContent"),'Un cuervo vigila el sendero.','el titular usa el suceso del estado');
+    const momentos=await evaluar("document.documentElement.dataset.momentos");
+    await esperar(1000);
+    assert.equal(await evaluar("document.documentElement.dataset.momentos"),momentos,'el sondeo no presenta el mismo suceso dos veces');
+    await evaluar("document.querySelector('#momento-vivo').getAnimations().forEach(a=>a.finish())");
+    await captura('mmo-materia-suceso');
+    await evaluar("demoAccion('encrucijada')");
+    assert.equal(await evaluar("document.querySelector('#momento-vivo').hidden"),true,'la encrucijada tiene prioridad visual');
+    await evaluar("demoAccion('pausa')");
+    assert.equal(await evaluar("document.querySelector('#momento-vivo').hidden"),true,'la pausa oculta el suceso temporal');
+  }
   if(caso==='mmo-elenco') {
     await abrir('/biblioteca/overlays/mmo.html?demo=1&auto=group',1920,1080);
-    assert.equal(await evaluar('AVATARES.length'),7);
+    assert.deepEqual(await evaluar('AVATARES'),['portadora-lumbre.webp','rasgavelos.webp','cantora-faroles.webp','guardiana-ambar.webp','despertador-eco.webp','cartografo-grieta.webp']);
     assert.equal(await evaluar("document.querySelectorAll('#compania-viva img').length"),3);
     assert.equal(await evaluar("new Set([...document.querySelectorAll('#compania-viva img')].map(img => img.src)).size"),3,'la compañía visible no repite personaje');
-    assert.equal(await evaluar("Promise.all(AVATARES.map(nombre => new Promise(resolve => { const img = new Image(); img.onload = () => resolve(img.naturalWidth > 0); img.onerror = () => resolve(false); img.src = '../imagenes/mmo/avatares/' + nombre; }))).then(resultados => resultados.every(Boolean))"),true,'los siete personajes cargan en el navegador');
+    assert.equal(await evaluar("Promise.all(AVATARES.map(nombre => new Promise(resolve => { const img = new Image(); img.onload = () => resolve(img.naturalWidth > 0); img.onerror = () => resolve(false); img.src = '../imagenes/mmo/avatares/' + nombre; }))).then(resultados => resultados.every(Boolean))"),true,'los seis personajes cargan en el navegador');
     await evaluar("document.querySelector('#demo-controles').hidden=true; document.querySelector('#transicion-mundo').classList.remove('viaje')");
     await captura('mmo-elenco-victoria');
   }
@@ -172,9 +229,9 @@ try {
     // La escena consulta cada 3 s más lo que tarde el bot: se espera a lo que se busca, no un tiempo fijo.
     const hasta=async(expr)=>{for(let i=0;i<60&&!(await evaluar(expr));i++)await esperar(100);};
     assert.equal(await evaluar("document.querySelector('#estado').textContent"),'En calma');
-    // Ambiente del lugar: brasas en la Lumbre, sin animar lo que ya estaba al cargar.
-    assert.equal(await evaluar("document.querySelector('#ambiente').className"),'ambiente refugio');
-    assert.ok(await evaluar("document.querySelectorAll('#ambiente i').length")>10);
+    // La materia del paisaje se dibuja sobre el diorama, sin puntos CSS.
+    assert.equal(await evaluar("document.body.dataset.region"),'refugio');
+    assert.equal(await evaluar("document.querySelector('#efecto-region').tagName"),'CANVAS');
     // En calma, el lateral explica cómo se juega en lugar de una barra vacía.
     assert.equal(await evaluar("document.querySelector('#bloque-guia').hidden"),false);
     assert.equal(await evaluar("document.querySelector('#bloque-objetivo').hidden"),true);
@@ -192,7 +249,7 @@ try {
     assert.ok(Number(await evaluar('document.documentElement.dataset.acciones'))>=1,'las acciones nuevas se animan');
     assert.ok(Number(await evaluar('document.documentElement.dataset.segmentos'))>=1,'la barra reacciona al subir');
     assert.equal(await evaluar("document.querySelector('.compania-viva figure')?.classList.contains('avanza')"),true,'el personaje avanza con el aporte');
-    assert.equal(await evaluar("document.querySelector('#ambiente').className"),'ambiente bosque');
+    assert.equal(await evaluar("document.body.dataset.region"),'bosque');
     assert.equal(await evaluar("document.querySelector('#pista').hidden"),false,'pista para quien acaba de llegar');
     await esperar(1600);
     await captura('mmo-vivo-expedicion');

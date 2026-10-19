@@ -26,34 +26,30 @@
   .fondo { position: absolute; inset: 0; background: center / cover no-repeat; transition: opacity 1.4s ease, filter 1.2s ease; }
   .fondo.oculto { opacity: 0; }
   .atenuado .fondo { filter: saturate(.35) brightness(.45) blur(3px); }
-  /* El fondo respira muy despacio: que no parezca una foto quieta. */
-  @media (prefers-reduced-motion: no-preference) { .capas { animation: respira 40s ease-in-out infinite alternate; } }
+  /* La cámara recorre la pintura mientras la expedición sigue en marcha. */
+  @media (prefers-reduced-motion: no-preference) {
+    .capas { animation: respira 40s ease-in-out infinite alternate; }
+    body[data-viva="expedicion"] .capas { animation-duration: 26s; }
+  }
   .capas { position: absolute; inset: 0; transform-origin: 40% 55%; }
-  @keyframes respira { from { transform: scale(1); } to { transform: scale(1.045) translate(-8px, -4px); } }
+  @keyframes respira { from { transform: scale(1.025) translate(8px, 4px); } to { transform: scale(1.09) translate(-28px, -14px); } }
   .capas.impulso { animation: camara-avanza .85s cubic-bezier(.2,.75,.25,1) both; }
+  body[data-viva="expedicion"] .capas.impulso { animation-duration: .85s; }
   @keyframes camara-avanza { 0%, 100% { transform: none; } 48% { transform: scale(1.025) translate(-12px, -5px); } }
   @media (prefers-reduced-motion: reduce) { .capas.impulso { animation: none; } }
 
-  /* Ambiente de cada lugar (2 oct 2026): brasas, motas de ámbar, polvo y luciérnagas. */
-  .ambiente { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-  .ambiente i { position: absolute; left: var(--x); top: var(--y); width: var(--t); height: var(--t); border-radius: 50%; opacity: 0;
-    background: var(--c); box-shadow: 0 0 calc(var(--t) * 2.5) var(--c); animation: viaja var(--d) linear var(--r) infinite; }
-  @keyframes viaja { 0% { opacity: 0; transform: translate(0, 0); } 12% { opacity: var(--o, .9); } 80% { opacity: var(--o, .9); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
-  .ambiente.marisma i { animation: viaja var(--d) ease-in-out var(--r) infinite, parpadea 2.6s ease-in-out var(--r) infinite; }
-  @keyframes parpadea { 0%, 100% { filter: brightness(.4); } 50% { filter: brightness(1.6); } }
-  @media (prefers-reduced-motion: reduce) { .ambiente { display: none; } }
   /* Clima de cada expedición (contenido.ts): el mismo fondo pintado, otro cielo. Sin mezclas de capa. */
   .clima { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.6s ease; }
   .capas { transition: filter 1.6s ease; }
-  body[data-clima="amanecer"] .capas { filter: saturate(.85) brightness(1.04) hue-rotate(-8deg); }
-  body[data-clima="amanecer"] .clima { opacity: 1; background: linear-gradient(180deg, rgba(255, 130, 175, .42), rgba(255, 175, 140, .22) 40%, rgba(150, 120, 200, .12) 80%); }
-  body[data-clima="ocaso"] .clima { opacity: 1; background: linear-gradient(180deg, rgba(110, 40, 120, .34), rgba(255, 120, 50, .2) 55%, rgba(40, 10, 30, .25)); }
-  body[data-clima="noche"] .capas { filter: brightness(.62) saturate(.75) hue-rotate(-12deg); }
-  body[data-clima="noche"] .clima { opacity: 1; background: radial-gradient(ellipse at 70% 10%, rgba(170, 190, 255, .16), transparent 45%), rgba(8, 14, 48, .34); }
-  body[data-clima="niebla"] .capas { filter: contrast(.8) saturate(.65) brightness(.95); }
-  body[data-clima="niebla"] .clima { opacity: 1; background: linear-gradient(0deg, rgba(205, 214, 230, .62), rgba(205, 214, 230, .34) 40%, rgba(205, 214, 230, .14) 75%, rgba(205, 214, 230, .08)); }
-  body[data-clima="tormenta"] .capas { filter: brightness(.88) saturate(.68); }
-  body[data-clima="tormenta"] .clima { opacity: 1; background: linear-gradient(180deg, rgba(20, 24, 40, .35), rgba(20, 24, 40, .1) 60%); }
+  body[data-clima="amanecer"] .capas { filter: saturate(1.04) brightness(1.04) hue-rotate(-4deg); }
+  body[data-clima="amanecer"] .clima { opacity: 1; background: linear-gradient(180deg, rgba(255, 160, 150, .2), rgba(255, 200, 130, .1) 40%, transparent 80%); }
+  body[data-clima="ocaso"] .clima { opacity: 1; background: linear-gradient(180deg, rgba(140, 65, 125, .14), rgba(255, 145, 65, .1) 55%, rgba(40, 10, 30, .08)); }
+  body[data-clima="noche"] .capas { filter: brightness(.76) saturate(.9) hue-rotate(-8deg); }
+  body[data-clima="noche"] .clima { opacity: 1; background: radial-gradient(ellipse at 70% 10%, rgba(170, 190, 255, .18), transparent 45%), rgba(8, 14, 48, .2); }
+  body[data-clima="niebla"] .capas { filter: contrast(.9) saturate(.84) brightness(1.02); }
+  body[data-clima="niebla"] .clima { opacity: 1; background: linear-gradient(0deg, rgba(205, 214, 230, .4), rgba(205, 214, 230, .24) 40%, rgba(205, 214, 230, .1) 75%, rgba(205, 214, 230, .04)); }
+  body[data-clima="tormenta"] .capas { filter: brightness(.94) saturate(.84); }
+  body[data-clima="tormenta"] .clima { opacity: 1; background: linear-gradient(180deg, rgba(20, 24, 40, .24), rgba(20, 24, 40, .06) 60%); }
   .clima::after { content: ''; position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at 35% 0%, rgba(230, 235, 255, .7), transparent 60%); }
   @media (prefers-reduced-motion: no-preference) {
     body[data-clima="niebla"] .clima { animation: niebla 14s ease-in-out infinite alternate; }
@@ -64,8 +60,8 @@
   .lugar .cielo { font-weight: 600; color: var(--suave); }
 
   .velo { position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(180deg, rgba(6, 5, 9, .78), transparent 22%, transparent 70%, rgba(6, 5, 9, .9)),
-                linear-gradient(270deg, rgba(6, 5, 9, .72), transparent 34%); }
+    background: linear-gradient(180deg, rgba(21, 20, 32, .3), transparent 22%, transparent 70%, rgba(18, 18, 29, .48)),
+                linear-gradient(270deg, rgba(18, 17, 30, .24), transparent 34%); }
   .amenaza { position: absolute; z-index: 1; inset: 0; pointer-events: none; opacity: 0; transition: opacity 2s ease;
     background: radial-gradient(ellipse at 49% 45%, transparent 26%, rgba(91, 85, 120, .24) 52%, rgba(7, 6, 17, .77) 100%); }
   .amenaza::after { content: ''; position: absolute; inset: 0; opacity: .48; background: radial-gradient(ellipse at 50% 100%, rgba(185, 197, 217, .33), transparent 65%);
@@ -228,7 +224,7 @@
   }
   @keyframes llama { 50% { box-shadow: 0 0 0 1px #000, 0 0 38px rgba(var(--acento-b), .9), inset 0 1px 0 rgba(255, 230, 170, .3); } }
   body.pausado .fondo { filter: saturate(.5) brightness(.6); }
-  body.pausado .capas, body.pausado .ambiente i { animation-play-state: paused; }
+  body.pausado .capas { animation-play-state: paused; }
   body.pausado .comandos { opacity: .6; }
   .aviso .nota { margin-top: 6px; font-size: 24px; color: var(--suave); }
   body.cerrado .lateral, body.cerrado .acciones { display: none; }
@@ -269,11 +265,6 @@
     font-size: 70px; line-height: 1.15; color: var(--oro-claro); text-shadow: 0 4px 0 #000, 0 0 35px var(--acento); }
   .transicion-mundo .titulo::before { content: '✦'; display: block; margin-bottom: 12px; font: 36px 'Rajdhani Local', sans-serif; color: var(--acento); }
   @keyframes viaje { 0% { opacity: 0; } 18%, 65% { opacity: 1; } 100% { opacity: 0; } }
-  .estela-paso { position: absolute; z-index: 2; left: 4%; right: 27%; top: 48%; height: 90px; pointer-events: none; opacity: 0;
-    background: linear-gradient(90deg, transparent, rgba(var(--acento-b), .05) 22%, rgba(var(--acento-b), .32) 62%, transparent);
-    filter: blur(12px); transform: skewY(-7deg); }
-  .estela-paso.avanza { animation: paso-luz .8s ease-out both; }
-  @keyframes paso-luz { 0% { opacity: 0; transform: translateX(-260px) skewY(-7deg); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateX(210px) skewY(-7deg); } }
   /* La luz se posa sobre los faroles que ya están pintados en el fondo. */
   .faroles { position: absolute; z-index: 1; inset: 0; display: none; pointer-events: none; }
   body[data-region="marisma"] .faroles { display: block; }
@@ -284,7 +275,7 @@
   .farol.nuevo { animation: farol-prende 1.2s ease-out; }
   @keyframes farol-prende { 0% { opacity: .25; } 45% { opacity: 1; } 100% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .farol.nuevo { animation: none; } }
-  @media (prefers-reduced-motion: reduce) { .transicion-mundo.viaje, .estela-paso.avanza { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .transicion-mundo.viaje { animation: none; } }
   @media (prefers-reduced-motion: reduce) { .acciones li.nueva, .barra i.nuevo, .cuenta b.sube, .centro.revela, .destello.vivo { animation: none; } }
 
   /* Controles exclusivos de ?demo=1: nunca aparecen en la fuente normal de OBS. */
@@ -320,18 +311,18 @@
 .escena-viva { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .prueba-visual { position: absolute; z-index: 12; top: 143px; right: 64px; padding: 9px 15px; border: 1px solid #ffd17a; background: #17121be8; color: #ffe0a2; font: 700 19px 'Rajdhani Local', sans-serif; letter-spacing: .16em; text-transform: uppercase; }
 .prueba-visual[hidden] { display: none; }
-.escena-viva::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #090811a8, transparent 35%, transparent 65%, #0908118a), linear-gradient(0deg, #08070bd9, transparent 30%, transparent 80%, #08070b78); }
-.efecto-region { position: absolute; inset: 0; overflow: hidden; }
-.efecto-region i { position: absolute; display: block; pointer-events: none; }
-/* La Fronda abre raíces luminosas en el sendero. */
-body[data-region="bosque"] .efecto-region i { left: var(--bosque-x); bottom: var(--bosque-y); width: 18%; height: 4px; border-radius: 50%; background: linear-gradient(90deg, transparent, #e8a952bc, #ffe3a9); box-shadow: 0 0 15px #f5af68; transform: rotate(var(--bosque-rot)); opacity: 0; }
-body[data-region="bosque"] .efecto-region.impacto i { animation: raiz-despierta 1.5s ease-out both; animation-delay: var(--demora); }
-@keyframes raiz-despierta { 0% { opacity: 0; clip-path: inset(0 100% 0 0); } 35% { opacity: .75; } 100% { opacity: 0; clip-path: inset(0 0 0 0); } }
-/* En las Canteras la piedra responde con una corona de cristal. */
-body[data-region="cantera"] .efecto-region i { left: var(--cantera-x); top: var(--cantera-y); width: var(--cristal-w); height: var(--cristal-h); clip-path: polygon(50% 0, 100% 27%, 78% 100%, 20% 100%, 0 31%); background: linear-gradient(100deg, #4c3682b8, #f4dcffed 47%, #a989edb8 53%, #3d3163b8); box-shadow: 0 0 24px #b48cff; opacity: 0; transform: rotate(var(--cantera-rot)); }
-body[data-region="cantera"] .efecto-region.impacto i { animation: cristal-pulsa 1.25s ease-out both; animation-delay: var(--demora); }
-@keyframes cristal-pulsa { 0% { opacity: 0; filter: brightness(.5); transform: translateY(22px) scale(.8) rotate(var(--cantera-rot)); } 30% { opacity: .8; filter: brightness(1.5); } 100% { opacity: 0; filter: brightness(1); transform: rotate(var(--cantera-rot)); } }
-/* La Marisma ilumina los faroles que forman parte de la pintura original. */
+.escena-viva::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12, 16, 26, .4), transparent 35%, transparent 65%, rgba(12, 16, 26, .26)), linear-gradient(0deg, rgba(12, 16, 26, .48), transparent 30%, transparent 80%, rgba(12, 16, 26, .28)); }
+.efecto-region { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.capas .efecto-region { z-index: 2; }
+.momento-vivo { position: absolute; z-index: 7; left: 63px; top: 201px; width: 650px; padding: 15px 25px 18px; border-left: 4px solid var(--acento); background: linear-gradient(90deg, #100c15ed, #100c15ad 80%, transparent); text-shadow: 0 3px 10px #000; }
+.momento-vivo[hidden] { display: none; }
+.momento-vivo small { display: block; color: var(--acento); font-size: 20px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; }
+.momento-vivo strong { display: block; margin-top: 3px; color: var(--oro-claro); font: 700 38px/1.15 'Cinzel Decorative Local', Georgia, serif; }
+.momento-vivo span { display: block; margin-top: 4px; font-size: 26px; line-height: 1.15; }
+.momento-vivo span:empty { display: none; }
+.momento-vivo.entra { animation: momento-entra .6s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes momento-entra { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .momento-vivo.entra { animation: none; } }
 .mision-viva { position: absolute; left: 60px; top: 44%; width: 530px; display: grid; gap: 8px; text-shadow: 0 3px 14px #000; }
 .mision-viva #viva-sello { color: var(--oro); font-size: 22px; letter-spacing: .27em; text-transform: uppercase; }
 .mision-viva #viva-titulo { font: 700 43px/1.15 'Cinzel Decorative Local', Georgia, serif; color: var(--oro-claro); text-wrap: balance; }
@@ -378,7 +369,7 @@ body.votando .llamada-viva { font-size: 52px; }
 .victoria-viva::before, .victoria-viva::after { content: ''; display: inline-block; width: 130px; height: 2px; margin: 0 18px 18px; background: linear-gradient(90deg, transparent, var(--oro-claro)); }
 .victoria-viva::after { transform: rotate(180deg); }
 .victoria-viva strong { font: 700 76px/1 'Cinzel Decorative Local', Georgia, serif; letter-spacing: .08em; color: #fff0cb; }
-.victoria-viva span { display: block; margin-top: 10px; color: #f3d5a3; font-size: 23px; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; }
+.victoria-viva span { display: table; margin: 10px auto 0; padding: 5px 14px; border-radius: 4px; background: rgba(12, 16, 26, .68); color: #fff0d1; font-size: 23px; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; }
 .victoria-viva.entra { animation: victoria-entra 1.2s cubic-bezier(.18,.8,.2,1) both; }
 @keyframes victoria-entra { from { opacity: 0; transform: translateY(28px) scale(.94); } to { opacity: 1; transform: none; } }
 body.diorama .cabecera { z-index: 4; }
@@ -410,23 +401,22 @@ body.diorama.votando .aventurero { z-index: 8; top: 142px; }
 body.diorama .aventurero .globo { width: 350px; }
 body.diorama .aventurero img { display: none; }
 body.diorama .encrucijada { z-index: 6; }
-body.diorama .destello, body.diorama .chispas, body.diorama .estela-paso { z-index: 5; }
-@media (prefers-reduced-motion: reduce) { .efecto-region.impacto i, .victoria-viva.entra { animation: none; } .senda-progreso { transition: none; } }
+body.diorama .destello, body.diorama .chispas { z-index: 5; }
+@media (prefers-reduced-motion: reduce) { .victoria-viva.entra { animation: none; } .senda-progreso { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .compania-viva figure.avanza { animation: none; } }
 
 </style>
 </head>
 <body data-region="refugio">
-<div class="capas" id="capas"><div class="fondo" id="fondo-a"></div><div class="fondo oculto" id="fondo-b"></div><div class="faroles" id="faroles" aria-hidden="true"></div></div>
-<div class="ambiente" id="ambiente"></div>
+<div class="capas" id="capas"><div class="fondo" id="fondo-a"></div><div class="fondo oculto" id="fondo-b"></div><div class="faroles" id="faroles" aria-hidden="true"></div><canvas class="efecto-region" id="efecto-region" width="960" height="540" aria-hidden="true"></canvas></div>
 <div class="clima" id="clima"></div>
 <div class="velo"></div>
 <div class="amenaza" id="amenaza"></div>
 <div class="destello" id="destello"></div>
-<div class="estela-paso" id="estela-paso"></div>
 <div class="transicion-mundo" id="transicion-mundo"><div class="titulo" id="transicion-titulo"></div></div>
 <div class="escena-viva" id="escena-viva" aria-hidden="true">
-  <div class="efecto-region" id="efecto-region"></div>
+  <canvas class="efecto-region" id="efecto-accion" width="960" height="540"></canvas>
+  <div class="momento-vivo" id="momento-vivo" hidden><small id="momento-sello"></small><strong id="momento-titulo"></strong><span id="momento-detalle"></span></div>
   <div class="mision-viva"><span id="viva-sello"></span><strong id="viva-titulo"></strong><span id="viva-linea"></span></div>
   <div class="victoria-viva" id="victoria-viva" hidden><strong>¡VICTORIA!</strong><span>El Velo cede ante la compañía</span></div>
   <div class="compania-viva" id="compania-viva"></div>
@@ -539,13 +529,6 @@ body.diorama .destello, body.diorama .chispas, body.diorama .estela-paso { z-ind
   // ---------- Fondo y ambiente de cada lugar ----------
   const LUGARES = ['refugio', 'bosque', 'cantera', 'marisma'];
   for (const l of LUGARES) new Image().src = `../imagenes/mmo/${l}.png`;
-  /** Partículas por lugar: [cuántas, color, tamaño, zona de salida {x, y, w, h} en %, recorrido {dx, dy} en px, duración en s]. */
-  const AMBIENTES = {
-    refugio: [26, '#ffb35c', [3, 6], { x: 18, y: 52, w: 20, h: 14 }, { dx: [-60, 80], dy: [-420, -260] }, [4, 8]],
-    bosque: [22, '#ffcf7a', [3, 7], { x: 5, y: 15, w: 70, h: 70 }, { dx: [-120, 120], dy: [-160, -60] }, [9, 16]],
-    cantera: [30, '#d9c8ff', [2, 4], { x: 0, y: 10, w: 80, h: 80 }, { dx: [140, 320], dy: [-40, 40] }, [12, 22]],
-    marisma: [24, '#c9ff8a', [3, 5], { x: 5, y: 45, w: 65, h: 45 }, { dx: [-90, 90], dy: [-90, 50] }, [6, 11]],
-  };
   const entre = ([a, b]) => a + Math.random() * (b - a);
   let lugarPintado = null, capaVisible = 'fondo-a';
   function ponerLugar(lugar) {
@@ -558,24 +541,6 @@ body.diorama .destello, body.diorama .chispas, body.diorama .estela-paso { z-ind
     $(capaVisible).classList.add('oculto');
     capaVisible = nueva;
     lugarPintado = lugar;
-    const [n, color, tam, zona, rec, dur] = AMBIENTES[lugar];
-    const caja = $('ambiente');
-    caja.className = `ambiente ${lugar}`;
-    caja.replaceChildren(...Array.from({ length: n }, () => {
-      const i = document.createElement('i');
-      const s = i.style;
-      s.setProperty('--x', `${zona.x + Math.random() * zona.w}%`);
-      s.setProperty('--y', `${zona.y + Math.random() * zona.h}%`);
-      s.setProperty('--t', `${entre(tam).toFixed(1)}px`);
-      s.setProperty('--c', color);
-      s.setProperty('--dx', `${entre(rec.dx).toFixed(0)}px`);
-      s.setProperty('--dy', `${entre(rec.dy).toFixed(0)}px`);
-      s.setProperty('--o', (.45 + Math.random() * .5).toFixed(2));
-      const d = entre(dur);
-      s.setProperty('--d', `${d.toFixed(1)}s`);
-      s.setProperty('--r', `${(-Math.random() * d).toFixed(1)}s`);
-      return i;
-    }));
   }
 
   // ---------- Reacciones: solo ante datos nuevos ----------
@@ -590,8 +555,24 @@ body.diorama .destello, body.diorama .chispas, body.diorama .estela-paso { z-ind
     clearTimeout(aporte.ocultar);
     aporte.ocultar = setTimeout(() => { aporte.hidden = true; }, 2600);
   }
-  const AVATARES = ['cartografo-ceniza.webp', 'guardiana-umbral.webp', 'buey-musgo.webp', 'farera-sal.webp',
-    'ciervo-brasa.webp', 'manticora-basalto.webp', 'tortuga-aurora.webp'];
+  function mostrarMomento(sello, titulo, detalle) {
+    const panel = $('momento-vivo');
+    $('momento-sello').textContent = sello;
+    $('momento-titulo').textContent = titulo;
+    $('momento-detalle').textContent = detalle;
+    panel.hidden = false;
+    reaccionar('entra', panel);
+    clearTimeout(panel.ocultar);
+    panel.ocultar = setTimeout(() => { panel.hidden = true; }, 5200);
+    contar('momentos');
+  }
+  function ocultarMomento() {
+    const panel = $('momento-vivo');
+    clearTimeout(panel.ocultar);
+    panel.hidden = true;
+  }
+  const AVATARES = ['portadora-lumbre.webp', 'rasgavelos.webp', 'cantora-faroles.webp', 'guardiana-ambar.webp',
+    'despertador-eco.webp', 'cartografo-grieta.webp'];
   for (const archivo of AVATARES) new Image().src = `../imagenes/mmo/avatares/${archivo}`;
   const indiceAvatar = (nombre) => {
     let codigo = 0;
@@ -679,12 +660,268 @@ body.diorama .destello, body.diorama .chispas, body.diorama .estela-paso { z-ind
   // Cuántas reacciones ha habido (para las pruebas: una clase de animación dura solo hasta la siguiente consulta).
   const contar = (que) => { const ds = document.documentElement.dataset; ds[que] = String(Number(ds[que] || 0) + 1); };
   function reaccionar(clase, el) { el.classList.remove(clase); void el.offsetWidth; el.classList.add(clase); }
-  const PUESTOS_FAROLES = [[309, 864, 175], [557, 766, 175], [706, 642, 115], [1155, 784, 200]];
-  $('efecto-region').replaceChildren(...Array.from({ length: 6 }, (_, n) => {
-    const marca = document.createElement('i');
-    marca.style.cssText = `--demora:${n * 65}ms;--bosque-x:${30 + n * 7}%;--bosque-y:${22 + n}%;--bosque-rot:${-22 + n * 8}deg;--cantera-x:${54 + n * 4}%;--cantera-y:${36 + (n % 3) * 9}%;--cristal-w:${27 + n * 5}px;--cristal-h:${95 + n * 12}px;--cantera-rot:${-19 + n * 5}deg;--marisma-x:${42 + n * 6}%;--marisma-y:${25 + (n % 2) * 4}%`;
-    return marca;
-  }));
+  const PUESTOS_FAROLES = [[430, 741, 170], [1022, 581, 110], [1578, 731, 165], [1440, 581, 110]];
+  // Luz y materia sobre puntos de la pintura, sin piezas geométricas superpuestas.
+  // El lienzo se pinta a media resolución para mantener el coste bajo en Browser Source.
+  const lienzo = $('efecto-region');
+  const pincel = lienzo.getContext('2d', { alpha: true });
+  const lienzoAccion = $('efecto-accion');
+  const pincelAccion = lienzoAccion.getContext('2d', { alpha: true });
+  const movimientoReducido = matchMedia('(prefers-reduced-motion: reduce)');
+  movimientoReducido.addEventListener('change', () => {
+    if (!movimientoReducido.matches) return;
+    for (const [ctx, canvas] of [[pincel, lienzo], [pincelAccion, lienzoAccion]]) {
+      if (!ctx) continue;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  });
+  let ultimoFotograma = 0, ultimoAporteVisual = -Infinity, farolDelAporte = 0;
+  let lugarAporteVisual = null, origenAporteVisual = null, puntoPasoVisual = null;
+  const azarFijo = (n) => { const v = Math.sin(n * 127.1 + 43.7) * 43758.5453; return v - Math.floor(v); };
+  function resplandor(x, y, radio, color, fuerza, ctx = pincel) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, radio);
+    g.addColorStop(0, `rgba(${color},${fuerza})`);
+    g.addColorStop(.28, `rgba(${color},${fuerza * .3})`);
+    g.addColorStop(1, `rgba(${color},0)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(x - radio, y - radio, radio * 2, radio * 2);
+  }
+  function trazarRuta(puntos, progreso, color, ancho = 3) {
+    if (progreso <= 0) return;
+    const tramos = (puntos.length - 1) * Math.min(1, progreso);
+    pincel.beginPath();
+    pincel.moveTo(...puntos[0]);
+    for (let i = 1; i <= Math.ceil(tramos); i++) {
+      const a = puntos[i - 1], b = puntos[i];
+      const f = Math.min(1, tramos - i + 1);
+      pincel.lineTo(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f);
+    }
+    pincel.save();
+    pincel.lineCap = 'round'; pincel.lineJoin = 'round';
+    pincel.strokeStyle = 'rgba(28, 24, 51, .55)'; pincel.lineWidth = ancho + 6; pincel.stroke();
+    pincel.shadowColor = `rgb(${color})`; pincel.shadowBlur = 22;
+    pincel.strokeStyle = `rgba(${color},.98)`; pincel.lineWidth = ancho; pincel.stroke();
+    pincel.restore();
+  }
+  function pintarRafaga(lugar, edad) {
+    const origen = lugar === 'bosque' ? [928, 500] : lugar === 'cantera' ? [835, 326] : PUESTOS_FAROLES[farolDelAporte];
+    const tono = lugar === 'bosque' ? '255,201,113' : lugar === 'cantera' ? '218,197,255' : '255,218,139';
+    const vida = Math.max(0, 1 - edad / 2.1);
+    resplandor(origen[0], origen[1], 125 + edad * 80, tono, vida * .55);
+    const aplastamiento = lugar === 'marisma' ? .27 : lugar === 'bosque' ? .66 : .82;
+    for (let i = 0; i < 3; i++) {
+      const avance = edad - i * .14;
+      if (avance < 0 || avance > 1.35) continue;
+      const radio = 28 + avance * (lugar === 'marisma' ? 310 : 225);
+      const brillo = Math.sin(Math.PI * avance / 1.35) * .8;
+      pincel.save();
+      pincel.beginPath();
+      if (lugar === 'cantera') {
+        for (let punta = 0; punta < 9; punta++) {
+          const angulo = punta * Math.PI * 2 / 8 - .2;
+          const r = radio * (.87 + azarFijo(punta + i * 13 + 1377) * .26);
+          const x = origen[0] + Math.cos(angulo) * r;
+          const y = origen[1] + Math.sin(angulo) * r * aplastamiento;
+          if (punta === 0) pincel.moveTo(x, y); else pincel.lineTo(x, y);
+        }
+      } else if (lugar === 'bosque') {
+        for (let rama = 0; rama < 3; rama++) {
+          const inicio = -.95 + rama * 2.1 + i * .11;
+          pincel.moveTo(origen[0] + Math.cos(inicio) * radio, origen[1] + Math.sin(inicio) * radio * aplastamiento);
+          pincel.ellipse(origen[0], origen[1], radio, radio * aplastamiento, 0, inicio, inicio + 1.42);
+        }
+      } else {
+        pincel.ellipse(origen[0], origen[1] + 35, radio, radio * aplastamiento, 0, 0, Math.PI * 2);
+      }
+      pincel.strokeStyle = `rgba(31,29,57,${brillo * .65})`; pincel.lineWidth = 12; pincel.stroke();
+      pincel.strokeStyle = `rgba(${tono},${brillo})`; pincel.lineWidth = 6; pincel.shadowColor = `rgb(${tono})`; pincel.shadowBlur = 28; pincel.stroke();
+      pincel.strokeStyle = `rgba(255,253,231,${brillo * .75})`; pincel.lineWidth = 1.5; pincel.shadowBlur = 0; pincel.stroke();
+      pincel.restore();
+    }
+    for (let i = 0; i < 46; i++) {
+      const angulo = i * 2.39996 + azarFijo(i + 735) * .4;
+      const velocidad = 75 + azarFijo(i + 801) * 155;
+      const x = origen[0] + Math.cos(angulo) * velocidad * edad + edad * edad * 22;
+      const y = origen[1] + Math.sin(angulo) * velocidad * edad + edad * edad * (lugar === 'marisma' ? 40 : 18);
+      const opacidad = vida * (.45 + azarFijo(i + 920) * .45);
+      pincel.save(); pincel.translate(x, y); pincel.rotate(angulo + edad * 2);
+      pincel.fillStyle = i % 3 === 0 ? `rgba(58,36,62,${opacidad * .75})` : `rgba(${tono},${opacidad})`;
+      pincel.beginPath();
+      if (lugar === 'cantera') {
+        const tam = 4 + azarFijo(i + 1001) * 7;
+        pincel.moveTo(0, -tam); pincel.lineTo(tam * .7, tam); pincel.lineTo(-tam * .7, tam * .3); pincel.closePath();
+      } else {
+        const tam = lugar === 'bosque' ? 6 + azarFijo(i + 1001) * 6 : 3 + azarFijo(i + 1001) * 4;
+        pincel.ellipse(0, 0, tam, lugar === 'bosque' ? tam * .35 : tam, 0, 0, Math.PI * 2);
+      }
+      pincel.fill(); pincel.restore();
+    }
+  }
+  function pintarImpulsoAporte(lugar, edad) {
+    if (!origenAporteVisual || edad < 0 || edad > 1.05) return;
+    const puntoMundo = lugar === 'bosque' ? [928, 500] : lugar === 'cantera' ? [835, 326] : PUESTOS_FAROLES[farolDelAporte];
+    const marco = lienzo.getBoundingClientRect();
+    const destino = [marco.left + puntoMundo[0] * marco.width / 1920, marco.top + puntoMundo[1] * marco.height / 1080];
+    const tono = lugar === 'bosque' ? '255,211,125' : lugar === 'cantera' ? '225,201,255' : '159,245,230';
+    const [inicioX, inicioY] = origenAporteVisual;
+    const curvaX = (inicioX + destino[0]) / 2 + (destino[1] - inicioY) * .24;
+    const curvaY = (inicioY + destino[1]) / 2 - 115;
+    const punto = (t) => {
+      const inverso = 1 - t;
+      return [inverso * inverso * inicioX + 2 * inverso * t * curvaX + t * t * destino[0],
+        inverso * inverso * inicioY + 2 * inverso * t * curvaY + t * t * destino[1]];
+    };
+    const cabeza = Math.min(1, edad / .82);
+    const cola = Math.max(0, cabeza - .45);
+    const opacidad = Math.min(1, (1.05 - edad) / .18);
+    pincelAccion.save();
+    for (const [ancho, fuerza, borroso, tinta] of [[22, .65, 0, '35,31,59'], [13, .9, 24, tono], [6, .98, 15, tono], [2.5, 1, 0, '255,250,229']]) {
+      pincelAccion.beginPath();
+      for (let i = 0; i <= 18; i++) {
+        const [x, y] = punto(cola + (cabeza - cola) * i / 18);
+        if (i === 0) pincelAccion.moveTo(x, y); else pincelAccion.lineTo(x, y);
+      }
+      pincelAccion.lineCap = 'round';
+      pincelAccion.strokeStyle = `rgba(${tinta},${fuerza * opacidad})`;
+      pincelAccion.lineWidth = ancho;
+      pincelAccion.shadowColor = `rgb(${tono})`;
+      pincelAccion.shadowBlur = borroso;
+      pincelAccion.stroke();
+    }
+    pincelAccion.shadowBlur = 0;
+    const [x, y] = punto(cabeza);
+    resplandor(x, y, 70, tono, .68 * opacidad, pincelAccion);
+    pincelAccion.restore();
+  }
+  function pintarPulsoPaso(lugar, edad) {
+    if (!puntoPasoVisual || edad < 0 || edad > 1.55) return;
+    const [x, y] = puntoPasoVisual;
+    const vida = 1 - edad / 1.55;
+    const tono = lugar === 'bosque' ? '255,212,133' : lugar === 'cantera' ? '211,184,255' : '155,245,223';
+    resplandor(x, y, 85 + edad * 65, tono, vida * .4, pincelAccion);
+    pincelAccion.save();
+    for (let i = 0; i < 24; i++) {
+      const angulo = i * 2.39996 + azarFijo(i + 1123) * .5;
+      const distancia = 18 + edad * (48 + azarFijo(i + 1141) * 90);
+      const px = x + Math.cos(angulo) * distancia;
+      const py = y + Math.sin(angulo) * distancia * .72;
+      const tam = 2 + azarFijo(i + 1192) * 3;
+      pincelAccion.fillStyle = i % 4 === 0 ? `rgba(36,30,58,${vida * .7})` : `rgba(${tono},${vida * .9})`;
+      pincelAccion.beginPath(); pincelAccion.arc(px, py, tam, 0, Math.PI * 2); pincelAccion.fill();
+    }
+    pincelAccion.restore();
+  }
+  function pintarMateria(ms) {
+    requestAnimationFrame(pintarMateria);
+    if (!pincel || !pincelAccion || ms - ultimoFotograma < 40) return;
+    ultimoFotograma = ms;
+    for (const ctx of [pincel, pincelAccion]) {
+      ctx.setTransform(.5, 0, 0, .5, 0, 0);
+      ctx.clearRect(0, 0, 1920, 1080);
+    }
+    if (document.hidden || $('escena-viva').hidden || movimientoReducido.matches || document.body.classList.contains('pausado')) return;
+    const lugar = document.body.dataset.region;
+    const t = ms / 1000;
+    const edadAporte = (ms - ultimoAporteVisual) / 1000;
+    const mismoLugar = lugar === lugarAporteVisual && document.body.dataset.viva === 'expedicion';
+    const aporte = mismoLugar && edadAporte >= .75 ? Math.max(0, 1 - (edadAporte - .75) / 2.1) : 0;
+    // Las motas tienen trayectorias distintas según el material del lugar.
+    const cantidad = lugar === 'cantera' ? 22 : lugar === 'marisma' ? 28 : 25;
+    const color = { refugio: '255,166,85', bosque: '255,201,105', cantera: '199,175,255', marisma: '155,241,221' }[lugar] || '255,201,105';
+    if (lugar !== 'refugio') {
+      // Un barrido lento recorre el terreno aunque nadie escriba en el chat.
+      const barrido = (t / 12) % 1;
+      resplandor(480 + barrido * 740, 765 - barrido * 160, 220, color, .19 * Math.sin(Math.PI * barrido) ** 2);
+    }
+    for (let i = 0; i < cantidad; i++) {
+      const a = azarFijo(i + 1), b = azarFijo(i + 61), c = azarFijo(i + 151);
+      const velocidad = lugar === 'cantera' ? .12 : lugar === 'refugio' ? .19 : .09;
+      const ciclo = (t * velocidad * (.6 + c) + b) % 1;
+      const x = (lugar === 'marisma' ? 100 : 190) + a * (lugar === 'cantera' ? 1180 : 1330) + Math.sin(t * (.4 + c) + i) * 28;
+      const y = (lugar === 'marisma' ? 690 : lugar === 'cantera' ? 490 : 770) - ciclo * (lugar === 'marisma' ? 290 : 410) + b * 120;
+      const brillo = Math.sin(Math.PI * ciclo) * (.24 + .26 * Math.sin(t * 1.2 + i * 2) ** 2);
+      resplandor(x, y, 10 + c * 16, color, brillo);
+      pincel.fillStyle = `rgba(${color},${brillo * 1.5})`;
+      pincel.beginPath(); pincel.arc(x, y, 1 + c * 1.7, 0, Math.PI * 2); pincel.fill();
+    }
+    if (lugar === 'cantera') {
+      // Vetillas existentes: la luz recorre la roca, sin dibujar cristales nuevos.
+      for (const [x, y, r, fase] of [[298, 803, 72, 0], [477, 739, 68, 1], [998, 757, 82, 2], [1164, 932, 75, 3]]) {
+        resplandor(x, y, r, color, .08 + .055 * Math.sin(t * 1.1 + fase) ** 2 + aporte * .23);
+        const reflejo = Math.max(0, Math.sin(t * 1.7 - fase * 1.4)) ** 9;
+        resplandor(x + 13, y - 18, 45, '248,234,255', reflejo * .23);
+      }
+      if (aporte) {
+        const avance = Math.min(1, (1 - aporte) * 2.1);
+        trazarRuta([[835, 326], [780, 475], [655, 600], [477, 739], [298, 803]], avance, color, 3.5);
+        trazarRuta([[835, 326], [910, 505], [998, 757], [1164, 932]], avance, color, 2.8);
+        resplandor(998, 757, 170, color, aporte * .25);
+      }
+    } else if (lugar === 'marisma') {
+      // Bruma y ondas en el agua: nacen en los faroles pintados.
+      for (let i = 0; i < 5; i++) {
+        const x = 140 + i * 240 + Math.sin(t * .15 + i) * 45;
+        const y = 580 + i % 2 * 95 + Math.sin(t * .32 + i) * 12;
+        pincel.save(); pincel.filter = 'blur(24px)';
+        pincel.fillStyle = 'rgba(170,222,222,.055)';
+        pincel.beginPath(); pincel.ellipse(x, y, 220, 18, -.08, 0, Math.PI * 2); pincel.fill(); pincel.restore();
+      }
+      PUESTOS_FAROLES.forEach(([x, y], i) => {
+        const encendido = $('faroles').children[i]?.classList.contains('encendido');
+        if (!encendido) return;
+        const brillo = .07 + .045 * Math.sin(t * 2.2 + i * 1.7) ** 2 + (i === farolDelAporte ? aporte * .28 : 0);
+        resplandor(x, y - 15, 95, '255,202,109', brillo);
+        const onda = (t * .25 + i * .27) % 1;
+        pincel.strokeStyle = `rgba(159,239,223,${(1 - onda) * .16 + (i === farolDelAporte ? aporte * .24 : 0)})`;
+        pincel.lineWidth = 1.5;
+        pincel.beginPath(); pincel.ellipse(x, y + 28, 34 + onda * 92, 6 + onda * 15, 0, 0, Math.PI * 2); pincel.stroke();
+      });
+      if (aporte) {
+        const [x, y] = PUESTOS_FAROLES[farolDelAporte];
+        const onda = Math.min(1, (edadAporte - .75) / 1.7);
+        resplandor(x, y + 40, 185, '255,215,126', aporte * .42);
+        pincel.beginPath(); pincel.ellipse(x, y + 38, 30 + onda * 135, 7 + onda * 29, 0, 0, Math.PI * 2);
+        pincel.strokeStyle = `rgba(24,89,100,${aporte * .65})`; pincel.lineWidth = 8; pincel.stroke();
+        pincel.strokeStyle = `rgba(250,250,194,${aporte * .94})`; pincel.lineWidth = 3; pincel.stroke();
+      }
+    } else if (lugar === 'bosque') {
+      // Hojas sueltas cruzan la senda, con ritmo distinto al de las motas.
+      for (let i = 0; i < 11; i++) {
+        const avanceHoja = (t * (.045 + azarFijo(i + 311) * .035) + azarFijo(i + 412)) % 1;
+        const x = 420 + avanceHoja * 900 + Math.sin(t * .7 + i) * 45;
+        const y = 170 + avanceHoja * 570 + azarFijo(i + 520) * 110;
+        pincel.save(); pincel.translate(x, y); pincel.rotate(t * .7 + i);
+        pincel.fillStyle = `rgba(255,183,84,${.12 + .2 * Math.sin(Math.PI * avanceHoja)})`;
+        pincel.beginPath(); pincel.ellipse(0, 0, 6, 2.2, 0, 0, Math.PI * 2); pincel.fill(); pincel.restore();
+      }
+      if (aporte) {
+        const avance = Math.min(1, (1 - aporte) * 2);
+        trazarRuta([[928, 500], [876, 597], [760, 686], [605, 718], [440, 748]], avance, color, 3.8);
+        trazarRuta([[928, 500], [1042, 580], [1180, 648], [1362, 702]], avance, color, 3);
+        resplandor(928, 500, 125, color, aporte * .38);
+      }
+    } else if (lugar === 'refugio') {
+      resplandor(830, 730, 140, color, .055 + .018 * Math.sin(t * 1.5) ** 2);
+    }
+    if (mismoLugar && lugar !== 'refugio') {
+      pintarPulsoPaso(lugar, edadAporte);
+      pintarImpulsoAporte(lugar, edadAporte);
+      if (aporte) pintarRafaga(lugar, edadAporte - .75);
+    }
+  }
+  requestAnimationFrame(pintarMateria);
+  function animarAporteVisual(lugar, actual, meta, figura) {
+    if (!pincel || !pincelAccion || movimientoReducido.matches) return;
+    ultimoAporteVisual = performance.now();
+    lugarAporteVisual = lugar;
+    const limites = figura?.getBoundingClientRect();
+    origenAporteVisual = limites ? [limites.left + limites.width / 2, limites.top + limites.height * .36] : null;
+    const paso = $('senda-pasos').children[Math.max(0, actual - 1)];
+    const limitesPaso = paso?.getBoundingClientRect();
+    puntoPasoVisual = limitesPaso ? [limitesPaso.left + limitesPaso.width / 2, limitesPaso.top + limitesPaso.height / 2] : null;
+    if (lugar === 'marisma') farolDelAporte = Math.max(0, Math.min(PUESTOS_FAROLES.length - 1, Math.ceil(PUESTOS_FAROLES.length * actual / Math.max(1, meta)) - 1));
+  }
   $('faroles').replaceChildren(...PUESTOS_FAROLES.map(([x, y, tam]) => {
     const farol = document.createElement('i');
     farol.className = 'farol';
@@ -868,6 +1105,13 @@ body.diorama .destello, body.diorama .chispas, body.diorama .estela-paso { z-ind
     // Lo que ha subido desde la última consulta brilla. Una expedición que acaba de salir cuenta desde cero.
     const recienSalida = antes && antes.fase !== 'expedicion' && fase === 'expedicion';
     if (recienSalida && !desconectado && !espera && d.modo === 'activo') sonarInicio();
+    const cruceVisible = d.encrucijada?.decision === null && Boolean(d.encrucijada?.hasta);
+    if (desconectado || cerrado || espera || d.modo !== 'activo' || fase !== 'expedicion' || cruceVisible) ocultarMomento();
+    else {
+      const suceso = antes && d.acciones?.find(a => a.suceso && !accionesVistas.has(claveAccion(a)) && Date.now() - Date.parse(a.at) < 12000);
+      if (suceso) mostrarMomento('El mundo responde', suceso.texto, '');
+      else if (recienSalida) mostrarMomento('Comienza la expedición', 'El Velo se abre', `La compañía entra en ${region.nombre}.`);
+    }
     const previo = recienSalida ? 0 : antes?.objetivo.actual ?? 0;
     const subio = Boolean(antes) && fase === 'expedicion' && (recienSalida || antes.fase === 'expedicion') && d.objetivo.actual > previo;
     const desde = subio ? previo : d.objetivo.actual;
@@ -875,12 +1119,11 @@ body.diorama .destello, body.diorama .chispas, body.diorama .estela-paso { z-ind
       texto('i', '', i < d.objetivo.actual ? `lleno${i >= desde ? ' nuevo' : ''}` : '')));
     if (subio) {
       reaccionar('sube', $('actual'));
-      reaccionar('avanza', $('estela-paso'));
-      reaccionar('impacto', $('efecto-region'));
-      if (document.body.classList.contains('diorama')) reaccionar('impulso', $('capas'));
       const figuras = $('compania-viva').querySelectorAll('figure');
       const quien = d.acciones?.find(a => !a.suceso && !accionesVistas.has(claveAccion(a)))?.quien;
       const figura = [...figuras].find(f => f.querySelector('figcaption')?.textContent === quien);
+      animarAporteVisual(lugar, d.objetivo.actual, d.objetivo.meta, d.objetivo.actual - previo === 1 ? figura : null);
+      if (document.body.classList.contains('diorama')) reaccionar('impulso', $('capas'));
       if (figura) reaccionar('avanza', figura);
       if (fase === 'expedicion') {
         const nuevo = d.objetivo.actual - previo;
